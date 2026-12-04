@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СИР: Путь новатора — Игровой прототип</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <div id="hud-top">
+      <div class="hud-title">СИР // ПУТЬ НОВАТОРА</div>
+      <div class="hud-controls">
+        <span id="controls-hint" class="hud-hint">WASD / Стрелки — идти • E / Пробел / Клик — действие</span>
+        <button id="mute-btn" class="pixel-btn-small" title="Включить/выключить звук">🔊 ЗВУК</button>
+      </div>
+    </div>
+
+    <div id="viewport">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Undertale-style dialogue overlay using the user's pixel плашка PNG -->
+      <div id="dialogue-overlay" class="hidden">
+        <div id="dialogue-box">
+          <img id="dialogue-bg" src="assets/dialog_teacher.png" alt="Диалог" />
+          <div id="dialogue-text"></div>
+          <div id="dialogue-next" class="hidden">▼ Далее</div>
+        </div>
+      </div>
+
+      <!-- Desktop OS Overlay -->
+      <div id="desktop-overlay" class="hidden">
+        <div id="desktop-wallpaper">
+          <div id="desktop-icons">
+            <button class="desktop-icon" data-app="trash" id="icon-trash">
+              <div class="icon-art icon-trash">🗑️</div>
+              <span>Корзина</span>
+            </button>
+            <button class="desktop-icon" data-app="files" id="icon-files">
+              <div class="icon-art icon-files">📁</div>
+              <span>Файлы</span>
+            </button>
+            <button class="desktop-icon" data-app="messages" id="icon-messages">
+              <div class="icon-art icon-messages">💬</div>
+              <span class="badge hidden" id="msg-badge">1</span>
+              <span>Сообщения</span>
+            </button>
+          </div>
+
+          <!-- Optional info modal for Trash / Files -->
+          <div id="desktop-modal" class="pixel-window hidden">
+            <div class="window-titlebar">
+              <span id="modal-title">Файлы</span>
+              <button id="modal-close" class="win-close">✕</button>
+            </div>
+            <div id="modal-body" class="window-body"></div>
+          </div>
+
+          <!-- Messenger Chat Window -->
+          <div id="chat-window" class="pixel-window hidden">
+            <div class="window-titlebar">
+              <span>💬 СИР-Мессенджер</span>
+              <span class="chat-status" id="chat-header-status">Онлайн</span>
+            </div>
+            <div class="chat-layout">
+              <div class="chat-sidebar" id="chat-contacts"></div>
+              <div class="chat-main">
+                <div class="chat-peer-header" id="chat-peer-header">
+                  <img id="chat-peer-avatar" src="assets/avatar_lev.png" alt="" />
+                  <div>
+                    <div id="chat-peer-name">Лев</div>
+                    <div id="chat-peer-role">Участник СИР</div>
+                  </div>
+                </div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-actions" id="chat-actions"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini-game Screen Overlay -->
+          <div id="minigame-window" class="pixel-window hidden">
+            <div class="window-titlebar">
+              <span id="minigame-title">Задача</span>
+              <span id="minigame-sub" class="chat-status">Квест СИР</span>
+            </div>
+            <div id="minigame-body"></div>
+          </div>
+
+          <!-- Victory & XP Overlay -->
+          <div id="victory-overlay" class="hidden">
+            <div class="xp-bar-wrap">
+              <div class="xp-label">ШКАЛА ОПЫТА СИР (<span id="xp-fraction">0/3</span>)</div>
+              <div class="xp-bar-track" id="xp-bar-track">
+                <div class="xp-bar-fill" id="xp-bar-fill"></div>
+                <div class="xp-ticks">
+                  <span></span><span></span><span></span>
+                </div>
+              </div>
+              <div id="xp-stars" class="hidden"></div>
+            </div>
+            <div class="victory-center">
+              <div id="victory-text">ПОБЕДА!</div>
+              <div id="victory-sub">Задача успешно выполнена!</div>
+            </div>
+            <div id="xp-particles"></div>
+            <button id="victory-next-btn" class="hidden">Далее</button>
+          </div>
+
+          <!-- Taskbar -->
+          <div id="desktop-taskbar">
+            <div class="start-btn">❖ СИР-OS</div>
+            <div class="taskbar-clock" id="taskbar-clock">16:55</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certificate Overlay -->
+      <div id="certificate-overlay" class="hidden">
+        <div class="cert-card">
+          <div class="cert-border-inner">
+            <div class="cert-header">★ ЛАБОРАТОРИЯ ИННОВАЦИОННЫХ РЕШЕНИЙ ★</div>
+            <div class="cert-title">СЕРТИФИКАТ</div>
+            <div class="cert-award">Лучшему работнику "СИР"!</div>
+            <div class="cert-hero-row">
+              <img src="assets/avatar_hero.png" alt="Герой" class="cert-avatar" />
+              <div class="cert-desc">
+                Подтверждает успешное прохождение стажировки, решение командных задач и стремление к постоянному развитию в сообществе «СИР».
+              </div>
+            </div>
+            <div class="cert-footer">
+              <span>Наставник: Кирилл Юрьевич</span>
+              <span class="cert-seal">🏅 СИР</span>
+            </div>
+          </div>
+        </div>
+        <button id="cert-next-btn">Далее</button>
+      </div>
+
+      <!-- Game Over Overlay -->
+      <div id="gameover-overlay" class="hidden">
+        <div class="gameover-title">GAME OVER</div>
+        <div class="gameover-sub">Кирилл Юрьевич не одобрил ваш выбор</div>
+        <button id="retry-btn" class="ut-btn">↻ Попробовать снова</button>
+      </div>
+
+      <!-- End Overlay ("КОНЕЦ!") -->
+      <div id="end-overlay" class="hidden">
+        <canvas id="end-confetti-canvas" width="960" height="540"></canvas>
+        <div class="end-content">
+          <div class="end-title">КОНЕЦ!</div>
+          <div class="end-sub">Спасибо за игру! Добро пожаловать в «СИР»!</div>
+          <button id="replay-btn" class="ut-btn">↻ Сыграть ещё раз</button>
+        </div>
+      </div>
+
+      <!-- Global Fade Layer -->
+      <div id="fade-layer"></div>
+    </div>
+  </div>
+
+  <audio id="bg-music" src="assets/music.mp3" loop preload="auto"></audio>
+
+  <script src="src/audio.js"></script>
+  <script src="src/sprites.js"></script>
+  <script src="src/minigames.js"></script>
+  <script src="src/game.js"></script>
+</body>
+</html>
